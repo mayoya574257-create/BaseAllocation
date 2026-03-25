@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Base Airdrop Checker | Official Base Airdrop</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at 20% 50%, #0A0B0E 0%, #000000 100%);
+            color: #FFFFFF;
+            min-height: 100vh;
+        }
+
+        :root {
+            --base-blue: #0052FF;
+            --base-blue-dark: #0039B3;
+            --base-blue-light: #3374FF;
+            --base-success: #00C853;
+            --base-warning: #FF6B00;
+            --base-error: #FF3B30;
+            --base-purple: #7B2CBF;
+            --base-cyan: #00C6FF;
+        }
+
+        .navbar {
+            background: rgba(10, 11, 14, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #0052FF, #00C6FF);
+            border-radius: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .connect-wallet {
+            background: linear-gradient(135deg, var(--base-blue), var(--base-purple));
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            border: none;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .connect-wallet:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 82, 255, 0.3);
+        }
+
+        .network-badge {
+            background: rgba(0, 82, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border: 1px solid rgba(0, 82, 255, 0.3);
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(0, 82, 255, 0.2);
+            border: 1px solid rgba(0, 82, 255, 0.4);
+            padding: 0.5rem 1rem;
+            border-radius: 100px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #FFFFFF 0%, var(--base-blue-light) 50%, var(--base-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: #9A9AA8;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: rgba(30, 30, 38, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--base-blue);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--base-blue-light), var(--base-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #9A9AA8;
+            font-size: 0.875rem;
+        }
+
+        .checker-card {
+            background: rgba(30, 30, 38, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #E8E8ED;
+        }
+
+        input {
+            width: 100%;
+            padding: 1rem;
+            background: #0A0B0E;
+            border: 1px solid #3A3A44;
+            border-radius: 16px;
+            font-size: 1rem;
+            color: white;
+            font-family: 'Inter', monospace;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--base-blue);
+            box-shadow: 0 0 0 3px rgba(0, 82, 255, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--base-blue), var(--base-purple));
+            border: none;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 82, 255, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .result-card {
+            background: rgba(30, 30, 38, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+            display: none;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .result-card.show {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .result-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+        }
+
+        .result-icon.success {
+            background: rgba(0, 200, 83, 0.15);
+            color: var(--base-success);
+        }
+
+        .result-icon.error {
+            background: rgba(255, 59, 48, 0.15);
+            color: var(--base-error);
+        }
+
+        .result-icon.warning {
+            background: rgba(255, 107, 0, 0.15);
+            color: var(--base-warning);
+        }
+
+        .result-title {
+            font-size: 1.75rem;
+            font-weight: 800;
+        }
+
+        .result-amount {
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--base-blue-light), var(--base-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 1rem 0;
+        }
+
+        .eligibility-list {
+            margin: 1.5rem 0;
+        }
+
+        .eligibility-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.875rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .eligibility-label {
+            color: #9A9AA8;
+            font-weight: 500;
+        }
+
+        .eligibility-value {
+            font-weight: 700;
+        }
+
+        .eligibility-value.eligible {
+            color: var(--base-success);
+        }
+
+        .eligibility-value.not-eligible {
+            color: var(--base-error);
+        }
+
+        .tier-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--base-blue), var(--base-purple));
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 4rem;
+            padding: 2rem;
+            text-align: center;
+            color: #6C6C7A;
+        }
+
+        .contract-link {
+            color: var(--base-blue-light);
+            text-decoration: none;
+        }
+
+        .contract-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            .container {
+                padding: 1.5rem;
+            }
+            .result-amount {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon"></div>
+                <span>Base Airdrop</span>
+            </div>
+            <div style="display: flex; gap: 1rem; align-items: center;">
+                <div class="network-badge" id="networkBadge">⚡ Base Network</div>
+                <button class="connect-wallet" id="connectWallet">Connect Wallet</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="hero">
+            <div class="badge">🎉 Official Base Airdrop 🎉 | ARB-Style Distribution | 150M BASE</div>
+            <h1>Check Your Base Airdrop Eligibility</h1>
+            <p>150,000,000 BASE tokens allocated to 1M eligible addresses. Heavy Sybil protection active. Builder & Creator bonuses included.</p>
+        </div>
+
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalSupply">1B</div>
+                <div class="stat-label">Total Supply</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="communityAllocation">150M</div>
+                <div class="stat-label">Community Airdrop</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="eligibleAddresses">Loading...</div>
+                <div class="stat-label">Eligible Addresses</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="baseAllocation">150</div>
+                <div class="stat-label">Base Allocation (BASE)</div>
+            </div>
+        </div>
+
+        <div class="checker-card">
+            <div class="input-group">
+                <label>📝 Enter Ethereum Address or ENS</label>
+                <input type="text" id="addressInput" placeholder="0x... or yourname.eth">
+            </div>
+            <button id="checkButton">🔍 Check Eligibility</button>
+        </div>
+
+        <div class="result-card" id="resultCard">
+            <div id="resultContent"></div>
+            <button id="claimButton" style="display: none;">💰 Claim Airdrop</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>© 2024 Base Airdrop | Sybil Protection Active | ARB-Style Distribution</p>
+        <p style="margin-top: 0.5rem; font-size: 0.75rem;">
+            Contract: <a href="https://basescan.org/address/0x3059C31984a05875ECecFfbBCbBa36beD1259588" target="_blank" class="contract-link">0x3059C31984a05875ECecFfbBCbBa36beD1259588</a>
+        </p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/web3@1.8.0/dist/web3.min.js"></script>
+    <script>
+        // Your deployed contract address
+        const CONTRACT_ADDRESS = "0x3059C31984a05875ECecFfbBCbBa36beD1259588";
+        
+        // Contract ABI
+        const CONTRACT_ABI = [
+            {
+                "inputs": [{"internalType": "address", "name": "user", "type": "address"}],
+                "name": "check",
+                "outputs": [
+                    {"internalType": "bool", "name": "", "type": "bool"},
+                    {"internalType": "uint256", "name": "", "type": "uint256"},
+                    {"internalType": "uint256", "name": "", "type": "uint256"},
+                    {"internalType": "bool", "name": "", "type": "bool"},
+                    {"internalType": "bool", "name": "", "type": "bool"},
+                    {"internalType": "bool", "name": "", "type": "bool"}
+                ],
+                "stateMutability": "view",
+                "type": "function"
+            },
+            {
+                "inputs": [{"internalType": "address", "name": "user", "type": "address"}],
+                "name": "getUser",
+                "outputs": [
+                    {"internalType": "uint256", "name": "", "type": "uint256"},
+                    {"internalType": "uint256", "name": "", "type": "uint256"},
+                    {"internalType": "bool", "name": "", "type": "bool"},
+                    {"internalType": "bool", "name": "", "type": "bool"},
+                    {"internalType": "bool", "name": "", "type": "bool"}
+                ],
+                "stateMutability": "view",
+                "type": "function"
+            },
+            {
+                "inputs": [],
+                "name": "getStats",
+                "outputs": [
+                    {"internalType": "uint256", "name": "", "type": "uint256"},
+                    {"internalType": "uint256", "name": "", "type": "uint256"},
+                    {"internalType": "uint256", "name": "", "type": "uint256"},
+                    {"internalType": "uint256", "name": "", "type": "uint256"},
+                    {"internalType": "uint256", "name": "", "type": "uint256"}
+                ],
+                "stateMutability": "view",
+                "type": "function"
+            },
+            {
+                "inputs": [{"internalType": "address", "name": "referrer", "type": "address"}],
+                "name": "claim",
+                "outputs": [{"internalType": "bool", "name": "", "type": "bool"}],
+                "stateMutability": "nonpayable",
+                "type": "function"
+            },
+            {
+                "inputs": [],
+                "name": "totalEligible",
+                "outputs": [{"internalType": "uint256", "name": "", "type": "uint256"}],
+                "stateMutability": "view",
+                "type": "function"
+            }
+        ];
+
+        let web3;
+        let contract;
+        let userAddress;
+
+        function formatNumber(num) {
+            if (num >= 1e9) return (num / 1e9).toFixed(1) + 'B';
+            if (num >= 1e6) return (num / 1e6).toFixed(1) + 'M';
+            if (num >= 1e3) return (num / 1e3).toFixed(1) + 'K';
+            return num.toString();
+        }
+
+        function formatBaseAmount(amount) {
+            if (!amount) return "0";
+            return (Number(amount) / 1e18).toLocaleString(undefined, {maximumFractionDigits: 2});
+        }
+
+        function getTierName(score, isBuilder, isCreator) {
+            if (isCreator) return "Creator 🎨";
+            if (isBuilder) return "Builder ⚡";
+            if (score >= 95) return "Diamond 💎";
+            if (score >= 85) return "Platinum 🏆";
+            if (score >= 70) return "Gold 🥇";
+            if (score >= 55) return "Silver 🥈";
+            return "Bronze 🥉";
+        }
+
+        function getMultiplier(score, isBuilder, isCreator) {
+            if (isCreator) return "15x";
+            if (isBuilder) return "12x";
+            if (score >= 95) return "8x";
+            if (score >= 85) return "5x";
+            if (score >= 70) return "3x";
+            if (score >= 55) return "2x";
+            return "1x";
+        }
+
+        async function loadStats() {
+            if (!contract) return;
+            try {
+                const stats = await contract.methods.getStats().call();
+                document.getElementById('totalSupply').textContent = formatNumber(Number(stats[0]) / 1e18) + 'B';
+                document.getElementById('communityAllocation').textContent = formatNumber(Number(stats[1]) / 1e18) + 'M';
+                document.getElementById('eligibleAddresses').textContent = formatNumber(Number(stats[2]));
+            } catch (error) {
+                console.error("Error loading stats:", error);
+                document.getElementById('eligibleAddresses').textContent = 'Loading...';
+            }
+        }
+
+        async function checkEligibility(address) {
+            if (!contract) throw new Error("Contract not initialized");
+            const result = await contract.methods.check(address).call();
+            return {
+                eligible: result[0],
+                amount: result[1],
+                score: Number(result[2]),
+                isBuilder: result[3],
+                isCreator: result[4],
+                alreadyClaimed: result[5]
+            };
+        }
+
+        async function getUserData(address) {
+            if (!contract) return null;
+            try {
+                const data = await contract.methods.getUser(address).call();
+                return {
+                    score: Number(data[0]),
+                    allocation: data[1],
+                    isBuilder: data[2],
+                    isCreator: data[3],
+                    claimed: data[4]
+                };
+            } catch (error) {
+                return null;
+            }
+        }
+
+        async function displayResult(address) {
+            const resultContent = document.getElementById('resultContent');
+            const claimButton = document.getElementById('claimButton');
+            
+            try {
+                const eligibility = await checkEligibility(address);
+                const userData = await getUserData(address);
+                
+                if (eligibility.eligible && !eligibility.alreadyClaimed) {
+                    const amountBase = formatBaseAmount(eligibility.amount);
+                    const tierName = getTierName(eligibility.score, eligibility.isBuilder, eligibility.isCreator);
+                    const multiplier = getMultiplier(eligibility.score, eligibility.isBuilder, eligibility.isCreator);
+                    
+                    resultContent.innerHTML = `
+                        <div class="result-header">
+                            <div class="result-icon success">✅</div>
+                            <div class="result-title">You're Eligible!</div>
+                        </div>
+                        <div class="result-amount">${amountBase} BASE</div>
+                        <div class="eligibility-list">
+                            <div class="eligibility-item">
+                                <span class="eligibility-label">🎯 Tier</span>
+                                <span class="eligibility-value"><span class="tier-badge">${tierName}</span> (${multiplier} Multiplier)</span>
+                            </div>
+                            <div class="eligibility-item">
+                                <span class="eligibility-label">🔒 Sybil Score</span>
+                                <span class="eligibility-value ${eligibility.score > 70 ? 'eligible' : 'eligible'}">${eligibility.score}/100</span>
+                            </div>
+                            <div class="eligibility-item">
+                                <span class="eligibility-label">🏗️ Builder Status</span>
+                                <span class="eligibility-value ${eligibility.isBuilder ? 'eligible' : ''}">${eligibility.isBuilder ? '✅ Yes (+500 BASE)' : 'No'}</span>
+                            </div>
+                            <div class="eligibility-item">
+                                <span class="eligibility-label">🎨 Creator Status</span>
+                                <span class="eligibility-value ${eligibility.isCreator ? 'eligible' : ''}">${eligibility.isCreator ? '✅ Yes (+750 BASE)' : 'No'}</span>
+                            </div>
+                            <div class="eligibility-item">
+                                <span class="eligibility-label">📅 Claim Deadline</span>
+                                <span class="eligibility-value">90 days from launch</span>
+                            </div>
+                        </div>
+                        <div style="margin-top: 1rem; padding: 1rem; background: rgba(0,82,255,0.1); border-radius: 12px;">
+                            <strong>🎉 Congratulations!</strong> You've been verified as a genuine user.
+                            ${eligibility.isBuilder ? '<br>🏗️ <strong>Builder Bonus Applied!</strong> +500 BASE' : ''}
+                            ${eligibility.isCreator ? '<br>🎨 <strong>Creator Bonus Applied!</strong> +750 BASE' : ''}
+                        </div>
+                    `;
+                    claimButton.style.display = 'block';
+                    claimButton.onclick = () => claimAirdrop(address);
+                } else if (eligibility.alreadyClaimed) {
+                    resultContent.innerHTML = `
+                        <div class="result-header">
+                            <div class="result-icon warning">⚠️</div>
+                            <div class="result-title">Already Claimed</div>
+                        </div>
+                        <div class="eligibility-list">
+                            <div class="eligibility-item">
+                                <span class="eligibility-label">📊 Your Score</span>
+                                <span class="eligibility-value">${eligibility.score}/100</span>
+                            </div>
+                            <div class="eligibility-item">
+                                <span class="eligibility-label">💰 Claimed Amount</span>
+                                <span class="eligibility-value">${formatBaseAmount(eligibility.amount)} BASE</span>
+                            </div>
+                        </div>
+                        <div style="margin-top: 1rem; padding: 1rem; background: rgba(255,107,0,0.1); border-radius: 12px;">
+                            <strong>ℹ️ You have already claimed your airdrop.</strong>
+                        </div>
+                    `;
+                    claimButton.style.display = 'none';
+                } else {
+                    resultContent.innerHTML = `
+                        <div class="result-header">
+                            <div class="result-icon error">❌</div>
+                            <div class="result-title">Not Eligible</div>
+                        </div>
+                        <div class="eligibility-list">
+                            <div class="eligibility-item">
+                                <span class="eligibility-label">🔍 Sybil Score</span>
+                                <span class="eligibility-value not-eligible">${eligibility.score}/100</span>
+                            </div>
+                            <div class="eligibility-item">
+                                <span class="eligibility-label">📝 Status</span>
+                                <span class="eligibility-value not-eligible">${eligibility.score <= 35 ? 'Sybil detected - Low activity score' : 'Not in eligible list'}</span>
+                            </div>
+                        </div>
+                        <div style="margin-top: 1rem; padding: 1rem; background: rgba(255,59,48,0.1); border-radius: 12px;">
+                            <strong>⚠️ Not Eligible</strong><br>
+                            Our Sybil protection system filters 275M addresses to only 1M eligible users.
+                            ${eligibility.score <= 35 ? '<br><br>💡 <strong>Tip:</strong> Increase your on-chain activity on Base to become eligible!' : ''}
+                        </div>
+                    `;
+                    claimButton.style.display = 'none';
+                }
+                
+                document.getElementById('resultCard').classList.add('show');
+            } catch (error) {
+                console.error("Error:", error);
+                resultContent.innerHTML = `
+                    <div class="result-header">
+                        <div class="result-icon error">❌</div>
+                        <div class="result-title">Error</div>
+                    </div>
+                    <div style="padding: 1rem;">
+                        <p>Unable to check eligibility. Please make sure you're connected to Base network.</p>
+                        <p style="margin-top: 0.5rem; font-size: 0.875rem;">Error: ${error.message}</p>
+                    </div>
+                `;
+                document.getElementById('resultCard').classList.add('show');
+                claimButton.style.display = 'none';
+            }
+        }
+
+        async function claimAirdrop(address) {
+            if (!userAddress) {
+                alert('Please connect your wallet first');
+                return;
+            }
+            
+            if (userAddress.toLowerCase() !== address.toLowerCase()) {
+                alert('Please check eligibility for your connected wallet address');
+                return;
+            }
+            
+            try {
+                const claimButton = document.getElementById('claimButton');
+                claimButton.disabled = true;
+                claimButton.innerHTML = '<div class="spinner"></div> Claiming...';
+                
+                const tx = await contract.methods.claim("0x0000000000000000000000000000000000000000").send({
+                    from: userAddress
+                });
+                
+                alert(`Successfully claimed! Transaction: ${tx.transactionHash.slice(0, 10)}...`);
+                claimButton.innerHTML = '✅ Claimed!';
+                claimButton.disabled = true;
+                
+                await displayResult(address);
+            } catch (error) {
+                console.error("Error claiming:", error);
+                alert(`Claim failed: ${error.message}`);
+                claimButton.disabled = false;
+                claimButton.innerHTML = '💰 Claim Airdrop';
+            }
+        }
+
+        document.getElementById('connectWallet').addEventListener('click', async () => {
+            if (window.ethereum) {
+                try {
+                    const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+                    userAddress = accounts[0];
+                    document.getElementById('connectWallet').textContent = `${userAddress.slice(0, 6)}...${userAddress.slice(-4)}`;
+                    document.getElementById('addressInput').value = userAddress;
+                    
+                    web3 = new Web3(window.ethereum);
+                    contract = new web3.eth.Contract(CONTRACT_ABI, CONTRACT_ADDRESS);
+                    
+                    const chainId = await web3.eth.getChainId();
+                    if (chainId !== 8453 && chainId !== 84531) {
+                        document.getElementById('networkBadge').innerHTML = '⚠️ Switch to Base Network';
+                        document.getElementById('networkBadge').style.background = 'rgba(255,59,48,0.2)';
+                    } else {
+                        document.getElementById('networkBadge').innerHTML = '✅ Base Network';
+                        document.getElementById('networkBadge').style.background = 'rgba(0,200,83,0.2)';
+                    }
+                    
+                    await loadStats();
+                    
+                } catch (error) {
+                    console.error('User denied account access');
+                }
+            } else {
+                alert('Please install MetaMask');
+                window.open('https://metamask.io/download.html', '_blank');
+            }
+        });
+
+        document.getElementById('checkButton').addEventListener('click', async () => {
+            const address = document.getElementById('addressInput').value.trim();
+            
+            if (!address || !address.match(/^(0x[a-fA-F0-9]{40}|.+\.eth)$/)) {
+                alert('Please enter a valid Ethereum address or ENS');
+                return;
+            }
+            
+            const button = document.getElementById('checkButton');
+            button.disabled = true;
+            button.innerHTML = '<div class="spinner"></div> Checking...';
+            
+            try {
+                let targetAddress = address;
+                if (address.endsWith('.eth') && web3) {
+                    try {
+                        targetAddress = await web3.eth.ens.getAddress(address);
+                    } catch (e) {
+                        alert('ENS name not found');
+                        return;
+                    }
+                }
+                await displayResult(targetAddress);
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error checking eligibility. Please try again.');
+            } finally {
+                button.disabled = false;
+                button.innerHTML = '🔍 Check Eligibility';
+            }
+        });
+
+        if (window.ethereum && window.ethereum.selectedAddress) {
+            setTimeout(() => {
+                document.getElementById('connectWallet').click();
+            }, 500);
+        }
+        
+        console.log('Base Airdrop Checker Ready');
+        console.log('Contract Address:', CONTRACT_ADDRESS);
+    </script>
+</body>
+</html>
